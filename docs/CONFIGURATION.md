@@ -24,6 +24,27 @@ La pagina de administracion esta en:
 | `SAITNube_NumAlm` | Almacen base para existencias y pedidos. |
 | `SAITNube_TipoCambio` | Tipo de cambio guardado por evento `ACTTC`; campo readonly en admin. |
 | `SAITNube_PrecioLista` | Lista de precio SAIT alternativa para actualizar precio WooCommerce. |
+| `SAITNube_PreciosSinIVA_enabled` | Guarda y muestra el precio de lista neto con la leyenda `+ IVA`. Requiere `SAITNube_PrecioLista`. Ver [Precios sin IVA](#precios-sin-iva). |
+
+### Precios sin IVA
+
+Con `SAITNube_PreciosSinIVA_enabled` en `1`:
+
+- El precio regular de WooCommerce es `precioN` de la lista configurada, sin
+  sumar `impuesto1`/`impuesto2`. Si el articulo no tiene precio en la lista se
+  usa `precio1`. En dolares se multiplica el neto por
+  `SAITNube_TipoCambio`.
+- WooCommerce no calcula impuestos: el catalogo muestra `+ IVA` y el carrito y
+  checkout (clasicos) muestran el aviso "Precios no incluyen IVA".
+- Las promociones usan el campo `precio` (neto) de `calcularprecios`.
+- El pedido o cotizacion se envia con `precio` neto y `preciopub = 0`; SAITNube
+  conserva ese precio y agrega los impuestos del articulo, por lo que el total en
+  SAIT incluye IVA aunque el total en WooCommerce no.
+- Al activar o desactivar la opcion, o al cambiar `SAITNube_PrecioLista`, hay
+  que ejecutar `Sincronizar todos los articulos` para recalcular los precios
+  guardados. La sincronizacion toma el precio de lista de `/api/v3/articulos`
+  y no aplica promociones. Mientras termina, algunos productos pueden mostrar
+  `+ IVA` sobre un precio que todavia incluye IVA.
 
 ### Fuente de categoria de productos
 

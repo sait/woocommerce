@@ -8,6 +8,7 @@ class SAIT_WOOCOMMERCE_Settings
 	const OPTION_NAME = 'opciones_sait';
 	const CATEGORY_SOURCE_KEY = 'SAITNube_CategoriaFuente';
 	const SYNC_MODEL_KEY = 'SAITNube_ModeloDescripcionCorta_enabled';
+	const PRICES_WITHOUT_TAX_KEY = 'SAITNube_PreciosSinIVA_enabled';
 	const DEFAULT_CATEGORY_SOURCE = 'linea';
 
 	/**
@@ -33,6 +34,7 @@ class SAIT_WOOCOMMERCE_Settings
 			'SAITNube_Promo_enabled'                     => '0',
 			'SAITNube_PromoGlobal_enabled'               => '0',
 			'SAITNube_PrecioLista'                       => '',
+			self::PRICES_WITHOUT_TAX_KEY                 => '0',
 			'SAITNube_PedidoObs_enabled'                 => '0',
 			'SAITNube_PedidoDirenvio_enabled'            => '0',
 			'SAITNube_FuncionPersonalizadaPedido_enabled' => '0',
@@ -212,6 +214,7 @@ class SAIT_WOOCOMMERCE_Settings
 			'SAITNube_MinimoCarrito_Enabled',
 			'SAITNube_Promo_enabled',
 			'SAITNube_PromoGlobal_enabled',
+			self::PRICES_WITHOUT_TAX_KEY,
 			'SAITNube_PedidoObs_enabled',
 			'SAITNube_PedidoDirenvio_enabled',
 			'SAITNube_FuncionPersonalizadaPedido_enabled',
@@ -232,6 +235,22 @@ class SAIT_WOOCOMMERCE_Settings
 		foreach ($boolean_fields as $key) {
 			if (isset($input[$key])) {
 				$sanitized[$key] = (string) $input[$key] === '1' ? '1' : '0';
+			}
+		}
+
+		// preciopub incluye impuestos; sin lista no hay un precio neto confiable.
+		if (
+			isset($sanitized[self::PRICES_WITHOUT_TAX_KEY])
+			&& $sanitized[self::PRICES_WITHOUT_TAX_KEY] === '1'
+			&& (!isset($sanitized['SAITNube_PrecioLista']) || $sanitized['SAITNube_PrecioLista'] === '')
+		) {
+			$sanitized[self::PRICES_WITHOUT_TAX_KEY] = '0';
+			if (function_exists('add_settings_error')) {
+				add_settings_error(
+					self::OPTION_NAME,
+					'sait_precios_sin_iva',
+					'Para mostrar precios sin IVA es necesario capturar la lista de precios.'
+				);
 			}
 		}
 

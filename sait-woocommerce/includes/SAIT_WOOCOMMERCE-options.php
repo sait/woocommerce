@@ -233,6 +233,14 @@ class SAITSettingsPage
             'opciones_sait_page', 
             'SAITNube'
         ); 
+		// Campo para mostrar el precio de lista sin IVA
+		add_settings_field(
+			SAIT_WOOCOMMERCE_Settings::PRICES_WITHOUT_TAX_KEY,
+			'Mostrar precios sin IVA',
+			array( $this, 'SAITNube_PreciosSinIVA_enabled_callback' ),
+			'opciones_sait_page',
+			'SAITNube'
+		);
 		// Campo para activar o desactivar enviar las observaciones del pedido a SAIT
 		add_settings_field(
 			'SAITNube_PedidoObs_enabled',
@@ -409,6 +417,26 @@ class SAITSettingsPage
         );
     }
 	
+	public function SAITNube_PreciosSinIVA_enabled_callback()
+	{
+		$key = SAIT_WOOCOMMERCE_Settings::PRICES_WITHOUT_TAX_KEY;
+		$value = isset($this->options[$key]) ? $this->options[$key] : '0';
+		?>
+		<label>
+			<input type="radio" name="opciones_sait[<?php echo esc_attr($key); ?>]" value="1" <?php checked('1', $value); ?> />
+			Activado
+		</label><br>
+		<label>
+			<input type="radio" name="opciones_sait[<?php echo esc_attr($key); ?>]" value="0" <?php checked('0', $value); ?> />
+			Desactivado
+		</label>
+		<p class="description">
+			Requiere PrecioLista. Los precios se muestran con la leyenda &quot;+ IVA&quot; y SAIT agrega el IVA al recibir el pedido.
+			Al cambiar esta opción o la lista de precios ejecuta &quot;Sincronizar todos los articulos&quot;.
+		</p>
+		<?php
+	}
+
 	public function SAITNube_Promo_enabled_callback()
 	{
 		$value = isset($this->options['SAITNube_Promo_enabled']) ? $this->options['SAITNube_Promo_enabled'] : '0';

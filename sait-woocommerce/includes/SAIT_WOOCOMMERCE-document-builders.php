@@ -88,6 +88,14 @@ abstract class SAIT_WOOCOMMERCE_DocumentBuilder
 			 */
 			$article->preciopub = $pricing['base_price'];
 			$article->precio = $pricing['base_price'];
+			/*
+			 * En modo sin IVA el precio ya es neto. Con preciopub en cero SAITNube
+			 * conserva precio tal cual y agrega los impuestos del articulo; con
+			 * preciopub > 0 lo trataria como precio con impuestos y los descontaria.
+			 */
+			if ($this->is_enabled(SAIT_WOOCOMMERCE_Settings::PRICES_WITHOUT_TAX_KEY)) {
+				$article->preciopub = 0;
+			}
 			$article->pjedesc = $pricing['discount_percentage'];
 			$article->pjedesc1 = $pricing['discount_percentage'];
 			$items[] = $article;

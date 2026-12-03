@@ -88,7 +88,9 @@ class SAIT_WOOCOMMERCE_ProductSyncService
 		$calculated = $this->price_calculator->calculate(
 			$row,
 			isset($options['SAITNube_PrecioLista']) ? $options['SAITNube_PrecioLista'] : '',
-			isset($options['SAITNube_TipoCambio']) ? (float) $options['SAITNube_TipoCambio'] : 0
+			isset($options['SAITNube_TipoCambio']) ? (float) $options['SAITNube_TipoCambio'] : 0,
+			isset($options[SAIT_WOOCOMMERCE_Settings::PRICES_WITHOUT_TAX_KEY])
+				&& $options[SAIT_WOOCOMMERCE_Settings::PRICES_WITHOUT_TAX_KEY] === '1'
 		);
 		if (!$calculated['valid']) {
 			return array('estado' => 'ignorado', 'mensaje' => 'Precio no valido.');
@@ -176,7 +178,9 @@ class SAIT_WOOCOMMERCE_ProductSyncService
 		$price_result = $this->price_calculator->calculate(
 			$row,
 			isset($options['SAITNube_PrecioLista']) ? $options['SAITNube_PrecioLista'] : '',
-			isset($options['SAITNube_TipoCambio']) ? (float) $options['SAITNube_TipoCambio'] : 0
+			isset($options['SAITNube_TipoCambio']) ? (float) $options['SAITNube_TipoCambio'] : 0,
+			isset($options[SAIT_WOOCOMMERCE_Settings::PRICES_WITHOUT_TAX_KEY])
+				&& $options[SAIT_WOOCOMMERCE_Settings::PRICES_WITHOUT_TAX_KEY] === '1'
 		);
 		$old_price = (float) $product->get_regular_price();
 		$price_changed = false;

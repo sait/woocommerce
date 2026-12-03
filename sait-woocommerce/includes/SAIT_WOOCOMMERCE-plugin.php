@@ -65,6 +65,9 @@ class SAIT_WOOCOMMERCE_Plugin
 	/** @var SAIT_WOOCOMMERCE_CartMinimum|null */
 	private $cart_minimum = null;
 
+	/** @var SAIT_WOOCOMMERCE_TaxNotice|null */
+	private $tax_notice = null;
+
 	/**
 	 * @param string $plugin_file Archivo principal del plugin.
 	 */
@@ -318,6 +321,16 @@ class SAIT_WOOCOMMERCE_Plugin
 		return $this->cart_minimum;
 	}
 
+	/** @return SAIT_WOOCOMMERCE_TaxNotice */
+	public function tax_notice()
+	{
+		if ($this->tax_notice === null) {
+			$this->tax_notice = new SAIT_WOOCOMMERCE_TaxNotice($this->settings());
+		}
+
+		return $this->tax_notice;
+	}
+
 	/**
 	 * Registra las rutas REST.
 	 *
@@ -340,6 +353,7 @@ class SAIT_WOOCOMMERCE_Plugin
 		$this->stock_display()->register_hooks();
 		$this->promotions()->register_hooks();
 		$this->cart_minimum()->register_hooks();
+		$this->tax_notice()->register_hooks();
 	}
 
 	/**
@@ -408,6 +422,7 @@ class SAIT_WOOCOMMERCE_Plugin
 		require_once $includes . 'frontend/SAIT_WOOCOMMERCE-stock-display.php';
 		require_once $includes . 'frontend/SAIT_WOOCOMMERCE-promotions.php';
 		require_once $includes . 'frontend/SAIT_WOOCOMMERCE-cart-minimum.php';
+		require_once $includes . 'frontend/SAIT_WOOCOMMERCE-tax-notice.php';
 		require_once $includes . 'SAIT_WOOCOMMERCE-frontend-compat.php';
 		require_once $includes . 'SAIT_WOOCOMMERCE-art-sync.php';
 		require_once $includes . 'SAIT_WOOCOMMERCE-personalizado.php';

@@ -11,10 +11,15 @@ class SAIT_WOOCOMMERCE_PriceCalculator
 	 * @param array<string,mixed> $article Fila de articulo SAIT.
 	 * @param string $price_list Numero de lista configurado.
 	 * @param float $exchange_rate Tipo de cambio configurado.
+	 * @param bool $without_tax Guarda el precio neto, sin IVA ni IEPS.
 	 * @return array{valid:bool,price:float,source:string}
 	 */
-	public function calculate($article, $price_list = '', $exchange_rate = 0)
+	public function calculate($article, $price_list = '', $exchange_rate = 0, $without_tax = false)
 	{
+		if ($without_tax) {
+			return $this->calculate_without_tax($article, $price_list, $exchange_rate);
+		}
+
 		$price = 0.0;
 		$source = 'none';
 
@@ -47,6 +52,51 @@ class SAIT_WOOCOMMERCE_PriceCalculator
 				$price = $converted;
 				$source = 'preciopub_tc';
 			}
+		}
+
+		$price = round($price, 2);
+
+		return array(
+			'valid'  => $price > 0,
+			'price'  => $price,
+			'source' => $source,
+		);
+	}
+
+	/**
+	 * Las listas SAIT ya son netas; preciopub es precio1 con impuestos, por lo que
+	 * el respaldo es precio1. En dolares se convierte el neto.
+	 *
+	 * @param array<string,mixed> $article Fila de articulo SAIT.
+	 * @param string $price_list Numero de lista configurado.
+	 * @param float $exchange_rate Tipo de cambio configurado.
+	 * @return array{valid:bool,price:float,source:string}
+	 */
+	private function calculate_without_tax($article, $price_list, $exchange_rate)
+	{
+		$price = 0.0;
+		$source = 'none';
+
+		if (isset($article['precio1']) && is_numeric($article['precio1']) && (float) $article['precio1'] > 0) {
+			$price = (float) $article['precio1'];
+			$source = 'precio1';
+		}
+
+		$price_list = trim((string) $price_list);
+		$list_field = 'precio' . $price_list;
+		if (
+			$price_list !== ''
+			&& isset($article[$list_field])
+			&& is_numeric($article[$list_field])
+			&& (float) $article[$list_field] > 0
+		) {
+			$price = (float) $article[$list_field];
+			$source = $list_field;
+		}
+
+		if (isset($article['divisa']) && $article['divisa'] === 'D' && (float) $exchange_rate > 0 && $price > 0) {
+			$price = $price * (float) $exchange_rate;
+			$source .= '_tc';
 		}
 
 		$price = round($price, 2);

@@ -74,7 +74,7 @@ class SAIT_WOOCOMMERCE_Promotions
 		$is_product_page = is_product();
 		ob_start();
 		include $this->template_path;
-		return (string) ob_get_clean();
+		return (string) ob_get_clean() . $product->get_price_suffix();
 	}
 
 	/**

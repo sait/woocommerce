@@ -67,6 +67,8 @@ class SAIT_WOOCOMMERCE_PriceService
 		$quantity = max(1, (float) $quantity);
 		$unit = (string) $article['unidad'];
 		$version = max(1, (int) get_option(self::CACHE_VERSION_OPTION, 1));
+		$without_tax = $this->settings->is_enabled(SAIT_WOOCOMMERCE_Settings::PRICES_WITHOUT_TAX_KEY);
+		$price_list = trim((string) $this->settings->get('SAITNube_PrecioLista', ''));
 		$cache_context = array(
 			'version'    => $version,
 			'customer'   => $client['cache_context'],
@@ -77,6 +79,8 @@ class SAIT_WOOCOMMERCE_PriceService
 			'currency'   => 'P',
 			'warehouse'  => $warehouse,
 			'payment'    => '1',
+			'without_tax' => $without_tax,
+			'price_list' => $price_list,
 		);
 		$context_hash = md5(wp_json_encode($cache_context));
 		if (isset($this->price_memory[$context_hash])) {
@@ -99,6 +103,9 @@ class SAIT_WOOCOMMERCE_PriceService
 				'numalm'   => $warehouse,
 				'formapago' => '1',
 				'numcli'   => $client['numcli'],
+				// Base de promociones; sin ella SAITNube usa la lista 1 y no
+				// coincide con el precio regular sincronizado.
+				'preciolista' => $price_list,
 			),
 			'/api/v3/calcularprecios'
 		);
@@ -108,8 +115,15 @@ class SAIT_WOOCOMMERCE_PriceService
 			return null;
 		}
 
+		// En modo sin IVA el precio regular se guarda neto, y calcularprecios regresa
+		// el mismo calculo sin impuestos en precio.
+		$public_price = (float) $result['preciopub'];
+		if ($without_tax) {
+			$public_price = isset($result['precio']) ? (float) $result['precio'] : 0;
+		}
+
 		$price = array(
-			'preciopub' => (float) $result['preciopub'],
+			'preciopub' => $public_price,
 			'pjedesc'   => isset($result['pjedesc']) ? (float) $result['pjedesc'] : 0,
 			'numcli'    => $client['numcli'],
 			'numalm'    => $warehouse,
@@ -159,7 +173,13 @@ class SAIT_WOOCOMMERCE_PriceService
 			return;
 		}
 
-		$keys = array('SAITNube_URL', 'SAITNube_NumAlm', 'SAITNube_PrecioLista', 'SAITNube_TipoCambio');
+		$keys = array(
+			'SAITNube_URL',
+			'SAITNube_NumAlm',
+			'SAITNube_PrecioLista',
+			'SAITNube_TipoCambio',
+			SAIT_WOOCOMMERCE_Settings::PRICES_WITHOUT_TAX_KEY,
+		);
 		foreach ($keys as $key) {
 			$old = is_array($old_value) && isset($old_value[$key]) ? $old_value[$key] : null;
 			$new = is_array($new_value) && isset($new_value[$key]) ? $new_value[$key] : null;
