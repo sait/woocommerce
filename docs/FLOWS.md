@@ -48,7 +48,7 @@ Archivo: `includes/SAIT_WOOCOMMERCE-process-events.php`
 
 1. Lee `numart` desde `keys`.
 2. Lee campos como `codigo`, `desc`, `linea`, `familia`, `categoria`, `numdep`,
-   `modelo`, `statusweb`, `obs`.
+   `modelo`, `statusweb`, `obs`, `peso`, `largo`, `ancho`, `altura`.
 3. Si `statusweb` viene vacio, responde `statusweb null`.
 4. Busca categoria en `sait_claves` usando la fuente configurada; si la opcion
    no existe usa `linea` y la tabla `lineas`. Con `none`, conserva las
@@ -67,6 +67,11 @@ Archivo: `includes/SAIT_WOOCOMMERCE-process-events.php`
    - Activa manejo de stock.
    - Asigna precio regular `0`.
    - Guarda relacion en `sait_claves`.
+
+Con `SAITNube_MedidasArticulo_enabled` activa, las altas y actualizaciones
+asignan peso, largo, ancho y altura. Cada valor ausente, vacio o en cero se
+ignora y conserva el dato actual del producto. No se convierten unidades: SAIT
+debe enviar kg y cm, las unidades que WooCommerce adopta al activar la opcion.
 
 ## Evento `ACTPRECIO`
 

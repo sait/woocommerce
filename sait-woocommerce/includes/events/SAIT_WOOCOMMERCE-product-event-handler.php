@@ -113,6 +113,8 @@ class SAIT_WOOCOMMERCE_ProductEventHandler
 				if (!empty($obs)) {
 					$product->set_description($obs);
 				}
+				self::apply_measurements($product, $oFlds);
+
 				// Obtener stock actual del producto
 				$current_stock = $product->get_stock_quantity();
 
@@ -156,6 +158,8 @@ class SAIT_WOOCOMMERCE_ProductEventHandler
 			$product->set_description($obs);
 		}
 
+		self::apply_measurements($product, $oFlds);
+
 		$stock_result = SAIT_WOOCOMMERCE()->product_sync_service()->get_stock_from_sait($numart);
 		if ($stock_result['matched']) {
 			$product->set_stock_quantity($stock_result['stock']);
@@ -170,6 +174,34 @@ class SAIT_WOOCOMMERCE_ProductEventHandler
 		}
 		
 		return SAIT_UTILS::SAIT_response(200, "ART NO CREADO");
+	}
+
+	/**
+	 * Asigna peso y dimensiones; ignora valores ausentes, vacios o en cero.
+	 *
+	 * Solo aplica con la opcion activa. Los valores se guardan sin convertir (kg y cm).
+	 *
+	 * @param WC_Product       $product Producto a modificar.
+	 * @param SimpleXMLElement $oFlds   Nodo flds del evento.
+	 */
+	private static function apply_measurements($product, $oFlds)
+	{
+		if (!SAIT_WOOCOMMERCE()->settings()->is_enabled(SAIT_WOOCOMMERCE_Settings::SYNC_MEASUREMENTS_KEY)) {
+			return;
+		}
+
+		$setters = array(
+			'peso' => 'set_weight',
+			'largo' => 'set_length',
+			'ancho' => 'set_width',
+			'altura' => 'set_height',
+		);
+		foreach ($setters as $attribute => $setter) {
+			$value = trim((string) SAIT_WOOCOMMERCE_ProcessEvents::xml_attribute($oFlds, $attribute));
+			if (is_numeric($value) && (float) $value > 0) {
+				$product->$setter(wc_format_decimal($value, false, true));
+			}
+		}
 	}
 
 	/**

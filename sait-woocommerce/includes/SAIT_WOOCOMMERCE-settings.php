@@ -8,6 +8,7 @@ class SAIT_WOOCOMMERCE_Settings
 	const OPTION_NAME = 'opciones_sait';
 	const CATEGORY_SOURCE_KEY = 'SAITNube_CategoriaFuente';
 	const SYNC_MODEL_KEY = 'SAITNube_ModeloDescripcionCorta_enabled';
+	const SYNC_MEASUREMENTS_KEY = 'SAITNube_MedidasArticulo_enabled';
 	const DEFAULT_CATEGORY_SOURCE = 'linea';
 
 	/**
@@ -22,6 +23,7 @@ class SAIT_WOOCOMMERCE_Settings
 			'SAITNube_TipoDoc'                           => '',
 			self::CATEGORY_SOURCE_KEY                    => self::DEFAULT_CATEGORY_SOURCE,
 			self::SYNC_MODEL_KEY                         => '1',
+			self::SYNC_MEASUREMENTS_KEY                  => '0',
 			'SAITNube_Sucursal_enabled'                  => '0',
 			'SAITNube_NumAlm'                            => null,
 			'SAITNube_OcultarSinPrecio_enabled'          => '0',
@@ -206,6 +208,7 @@ class SAIT_WOOCOMMERCE_Settings
 		);
 		$boolean_fields = array(
 			self::SYNC_MODEL_KEY,
+			self::SYNC_MEASUREMENTS_KEY,
 			'SAITNube_Sucursal_enabled',
 			'SAITNube_OcultarSinPrecio_enabled',
 			'SAITNube_ExistAlm_enabled',
