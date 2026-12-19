@@ -342,6 +342,70 @@ $article_update = sait_test_send_event('modart-active.xml');
 sait_test_assert_same('ART UPD', $article_update->get_data(), 'Respuesta de actualizacion MODART.');
 sait_test_assert_same($product_id, wc_get_product_id_by_sku('FIX-ART-001'), 'MODART duplico el SKU mapeado.');
 
+/**
+ * Envia MODART con las medidas indicadas y devuelve las guardadas.
+ *
+ * @param array  $attributes Atributos de medidas.
+ * @param string $numart     SKU del articulo.
+ * @param string $codigo     Codigo global del articulo.
+ * @return array
+ */
+function sait_test_modart_measurements($attributes, $numart = 'FIX-ART-001', $codigo = '7500000000017')
+{
+	$xml = simplexml_load_file(WP_CONTENT_DIR . '/sait-test-fixtures/events/modart-active.xml');
+	$xml->action[0]->keys[0]['numart'] = $numart;
+	$xml->action[0]->flds[0]['codigo'] = $codigo;
+	foreach ($attributes as $name => $value) {
+		$xml->action[0]->flds[0][$name] = $value;
+	}
+	sait_test_assert_same(200, sait_test_send_xml($xml)->get_status(), 'Status MODART con medidas.');
+	$product = wc_get_product(wc_get_product_id_by_sku($numart));
+
+	return array($product->get_weight(), $product->get_length(), $product->get_width(), $product->get_height());
+}
+
+$measurements = array('peso' => '2.500', 'largo' => '30.000', 'ancho' => '20.250', 'altura' => '10.000');
+$expected_measurements = array('2.5', '30', '20.25', '10');
+SAIT_WOOCOMMERCE()->settings()->set(SAIT_WOOCOMMERCE_Settings::SYNC_MEASUREMENTS_KEY, '0');
+sait_test_assert_same(
+	array('', '', '', ''),
+	sait_test_modart_measurements($measurements),
+	'Con la opcion desactivada MODART no debe asignar medidas.'
+);
+SAIT_WOOCOMMERCE()->settings()->set(SAIT_WOOCOMMERCE_Settings::SYNC_MEASUREMENTS_KEY, '1');
+sait_test_assert_same($expected_measurements, sait_test_modart_measurements($measurements), 'MODART debe actualizar peso y dimensiones.');
+sait_test_assert_same($expected_measurements, sait_test_modart_measurements(array()), 'Medidas ausentes deben conservarse.');
+foreach (array('', '0.000') as $ignored) {
+	sait_test_assert_same(
+		$expected_measurements,
+		sait_test_modart_measurements(array_fill_keys(array_keys($measurements), $ignored)),
+		'Medidas vacias o en cero deben conservarse.'
+	);
+}
+sait_test_assert_same(
+	array('3', '30', '20.25', '10'),
+	sait_test_modart_measurements(array('peso' => '3.000', 'largo' => '0.000')),
+	'Cada medida debe evaluarse por separado.'
+);
+$measured_sku = 'FIX-MEASURE-001';
+try {
+	sait_test_assert_same(
+		$expected_measurements,
+		sait_test_modart_measurements($measurements, $measured_sku, ''),
+		'MODART debe asignar peso y dimensiones en el alta.'
+	);
+} finally {
+	$measured_id = wc_get_product_id_by_sku($measured_sku);
+	if ($measured_id) {
+		wc_get_product($measured_id)->delete(true);
+	}
+	$measured_mapping = SAIT_UTILS::SAIT_getClaves('arts', $measured_sku, null);
+	if (isset($measured_mapping->id)) {
+		SAIT_UTILS::SAIT_deleteClaves($measured_mapping->id);
+	}
+	SAIT_WOOCOMMERCE()->settings()->set(SAIT_WOOCOMMERCE_Settings::SYNC_MEASUREMENTS_KEY, '0');
+}
+
 $price = sait_test_send_event('actprecio.xml');
 sait_test_assert_same('PRICE UPD', $price->get_data(), 'Respuesta ACTPRECIO.');
 $product = wc_get_product($product_id);

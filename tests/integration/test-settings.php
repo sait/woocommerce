@@ -133,6 +133,37 @@ sait_settings_assert_true(
 	'La pantalla debe registrar la opcion de descripcion corta.'
 );
 
+$measurements_key = SAIT_WOOCOMMERCE_Settings::SYNC_MEASUREMENTS_KEY;
+sait_settings_assert_true(
+	isset($wp_settings_fields['opciones_sait_page']['SAITNube'][$measurements_key]),
+	'La pantalla debe registrar la opcion de medidas.'
+);
+sait_settings_assert_same('0', $settings->defaults()[$measurements_key], 'Las medidas deben estar desactivadas por omision.');
+sait_settings_assert_same('1', $settings->sanitize(array($measurements_key => '1'))[$measurements_key], 'Opcion de medidas permitida.');
+$read_units = function () {
+	return array(get_option('woocommerce_weight_unit'), get_option('woocommerce_dimension_unit'));
+};
+$original_units = $read_units();
+try {
+	$settings->set($measurements_key, '0');
+	update_option('woocommerce_weight_unit', 'lbs');
+	update_option('woocommerce_dimension_unit', 'in');
+	$settings->set('SAITNube_TipoCambio', '19.0000');
+	sait_settings_assert_same(array('lbs', 'in'), $read_units(), 'Sin activar medidas no deben cambiar las unidades.');
+	$settings->set($measurements_key, '1');
+	sait_settings_assert_same(array('kg', 'cm'), $read_units(), 'Activar medidas debe cambiar a kg y cm.');
+	update_option('woocommerce_weight_unit', 'g');
+	$settings->set('SAITNube_TipoCambio', '19.5000');
+	sait_settings_assert_same(array('g', 'cm'), $read_units(), 'Guardar otra opcion no debe volver a cambiar las unidades.');
+	delete_option(SAIT_WOOCOMMERCE_Settings::OPTION_NAME);
+	$settings->set($measurements_key, '1');
+	sait_settings_assert_same(array('kg', 'cm'), $read_units(), 'El primer guardado tambien debe cambiar las unidades.');
+} finally {
+	update_option('woocommerce_weight_unit', $original_units[0]);
+	update_option('woocommerce_dimension_unit', $original_units[1]);
+	update_option(SAIT_WOOCOMMERCE_Settings::OPTION_NAME, $original_options);
+}
+
 update_option(SAIT_WOOCOMMERCE_Settings::OPTION_NAME, $original_options);
 
 echo "Configuracion SAIT validada correctamente.\n";

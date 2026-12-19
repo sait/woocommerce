@@ -21,6 +21,7 @@ La pagina de administracion esta en:
 | `SAITNube_TipoDoc` | `P` envia pedidos; otros valores envian cotizaciones. |
 | `SAITNube_CategoriaFuente` | Clasificacion SAIT usada como categoria WooCommerce: `linea`, `familia`, `categoria`, `departamento` o `none`. El valor predeterminado es `linea`. |
 | `SAITNube_ModeloDescripcionCorta_enabled` | Escribe `Modelo: ...` en la descripción corta durante `MODART`. Está activa por omisión para conservar compatibilidad. |
+| `SAITNube_MedidasArticulo_enabled` | `MODART` actualiza peso, largo, ancho y altura. Desactivada por omision. Al activarla, las unidades de WooCommerce cambian a kg y cm; las medidas existentes no se convierten y desactivarla no restaura las unidades anteriores. |
 | `SAITNube_NumAlm` | Almacen base para existencias y pedidos. |
 | `SAITNube_TipoCambio` | Tipo de cambio guardado por evento `ACTTC`; campo readonly en admin. |
 | `SAITNube_PrecioLista` | Lista de precio SAIT alternativa para actualizar precio WooCommerce. |

@@ -17,7 +17,39 @@ class SAITSettingsPage
 		$this->settings = $settings;
         add_action( 'admin_menu', array( $this, 'add_plugin_page' ) );
         add_action( 'admin_init', array( $this, 'page_init' ) );
+		add_action('add_option_' . SAIT_WOOCOMMERCE_Settings::OPTION_NAME, array($this, 'on_options_added'), 10, 2);
+		add_action('update_option_' . SAIT_WOOCOMMERCE_Settings::OPTION_NAME, array($this, 'on_options_updated'), 10, 2);
     }
+
+	/**
+	 * Atiende el primer guardado de la configuracion.
+	 *
+	 * @param string $option Nombre de la opcion.
+	 * @param mixed  $value  Valor guardado.
+	 * @return void
+	 */
+	public function on_options_added($option, $value)
+	{
+		$this->on_options_updated(array(), $value);
+	}
+
+	/**
+	 * Cambia WooCommerce a kg y cm solo cuando se activan las medidas.
+	 *
+	 * @param mixed $old_value Configuracion anterior.
+	 * @param mixed $value     Configuracion guardada.
+	 * @return void
+	 */
+	public function on_options_updated($old_value, $value)
+	{
+		$key = SAIT_WOOCOMMERCE_Settings::SYNC_MEASUREMENTS_KEY;
+		$was_enabled = is_array($old_value) && isset($old_value[$key]) && $old_value[$key] === '1';
+		$is_enabled = is_array($value) && isset($value[$key]) && $value[$key] === '1';
+		if ($is_enabled && !$was_enabled) {
+			update_option('woocommerce_weight_unit', 'kg');
+			update_option('woocommerce_dimension_unit', 'cm');
+		}
+	}
 
     /**
      * Add options page
@@ -133,6 +165,14 @@ class SAITSettingsPage
 			SAIT_WOOCOMMERCE_Settings::SYNC_MODEL_KEY,
 			'¿Agregar modelo a la descripción corta?',
 			array($this, 'SAITNube_ModeloDescripcionCorta_enabled_callback'),
+			'opciones_sait_page',
+			'SAITNube'
+		);
+
+		add_settings_field(
+			SAIT_WOOCOMMERCE_Settings::SYNC_MEASUREMENTS_KEY,
+			'¿Tomar peso y medidas de los artículos?',
+			array($this, 'SAITNube_MedidasArticulo_enabled_callback'),
 			'opciones_sait_page',
 			'SAITNube'
 		);
@@ -370,6 +410,31 @@ class SAITSettingsPage
 		</label>
 		<p class="description">
 			Al activarlo, MODART escribe &quot;Modelo: ...&quot; en la descripción corta.
+		</p>
+		<?php
+	}
+
+	/**
+	 * Permite que MODART asigne peso y dimensiones.
+	 *
+	 * @return void
+	 */
+	public function SAITNube_MedidasArticulo_enabled_callback()
+	{
+		$key = SAIT_WOOCOMMERCE_Settings::SYNC_MEASUREMENTS_KEY;
+		$value = isset($this->options[$key]) ? $this->options[$key] : '0';
+		?>
+		<label>
+			<input type="radio" name="opciones_sait[<?php echo esc_attr($key); ?>]" value="1" <?php checked('1', $value); ?> />
+			Activado
+		</label><br>
+		<label>
+			<input type="radio" name="opciones_sait[<?php echo esc_attr($key); ?>]" value="0" <?php checked('0', $value); ?> />
+			Desactivado
+		</label>
+		<p class="description">
+			Al activarlo, MODART actualiza peso, largo, ancho y altura, y las unidades de WooCommerce cambian a kg y cm.
+			Las medidas que ya tengan los productos no se convierten.
 		</p>
 		<?php
 	}
